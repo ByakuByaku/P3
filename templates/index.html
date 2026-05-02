@@ -1,0 +1,48 @@
+<html>
+    <head>
+        <title>случайная цитата</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <button id="getQuote" class="c-button">Получить цитату</button>
+        <div id="quoteContainer">
+            <p id="quoteText"></p>
+        </div>
+
+        <script>
+            const button = document.getElementById('getQuote');
+            const quoteText = document.getElementById('quoteText');
+
+
+            async function fetchQuote() {
+                button.disabled = true;
+                
+                try {
+                    console.log('Отправляю запрос на сервер...');
+                    
+                    const response = await fetch(`/quote?t=${Date.now()}`);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP Error: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    console.log('Получена цитата:', data.quote);
+                    
+                    quoteText.textContent = data.quote;
+                } catch (error) {
+                    console.error('Ошибка при получении цитаты:', error);
+                    quoteText.textContent = 'Ошибка при загрузке цитаты';
+                } finally {
+                    button.disabled = false;
+                }
+            }
+
+            button.addEventListener('click', fetchQuote);
+
+            window.addEventListener('load', fetchQuote);
+        </script>
+    </body>
+</html>
